@@ -164,6 +164,42 @@ export default function App() {
               <div className="mt-3 text-[11px] text-zinc-400" style={{ fontFamily: '"Fragment Mono", monospace' }}>
                 ASTUCE : maintenez Espace pour charger le ressort, relâchez pour lancer. La recherche de bille prend le relais après 8 s d'immobilité.
               </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  aria-label="Flipper gauche à la souris"
+                  className="select-none rounded-xl bg-gradient-to-b from-[#ff6fbb] to-[#ff398c] px-3 py-3 text-[12px] font-bold text-white shadow-[0_4px_14px_rgba(255,57,140,0.3)]"
+                  onPointerDown={(event) => { event.preventDefault(); setFlipper('left', true); }}
+                  onPointerUp={() => setFlipper('left', false)}
+                  onPointerLeave={() => setFlipper('left', false)}
+                  onPointerCancel={() => setFlipper('left', false)}
+                >◂ FLIPPER GAUCHE</button>
+                <button
+                  aria-label="Flipper droit à la souris"
+                  className="select-none rounded-xl bg-gradient-to-b from-[#66ddff] to-[#1aa9dd] px-3 py-3 text-[12px] font-bold text-white shadow-[0_4px_14px_rgba(26,169,221,0.3)]"
+                  onPointerDown={(event) => { event.preventDefault(); setFlipper('right', true); }}
+                  onPointerUp={() => setFlipper('right', false)}
+                  onPointerLeave={() => setFlipper('right', false)}
+                  onPointerCancel={() => setFlipper('right', false)}
+                >FLIPPER DROIT ▸</button>
+                <button
+                  aria-label="Tirer et lancer la bille"
+                  className="col-span-2 select-none rounded-xl bg-gradient-to-b from-amber-200 to-amber-400 px-3 py-3 text-[12px] font-bold text-zinc-900 shadow-[0_4px_14px_rgba(251,191,36,0.3)]"
+                  onPointerDown={(event) => { event.preventDefault(); if (!started) startGame(); setPlunger(true); }}
+                  onPointerUp={(event) => { event.preventDefault(); setPlunger(false); }}
+                  onPointerLeave={() => setPlunger(false)}
+                  onPointerCancel={() => setPlunger(false)}
+                >TIREZ / LANCEZ</button>
+                <button
+                  aria-label="Secouer à gauche"
+                  className="select-none rounded-xl border border-amber-300/30 bg-[#21180b] px-3 py-2.5 text-[12px] font-bold text-amber-100"
+                  onClick={() => nudge('left')}
+                >SECOUER ◂</button>
+                <button
+                  aria-label="Secouer à droite"
+                  className="select-none rounded-xl border border-amber-300/30 bg-[#21180b] px-3 py-2.5 text-[12px] font-bold text-amber-100"
+                  onClick={() => nudge('right')}
+                >SECOUER ▸</button>
+              </div>
             </div>
           </div>
 

@@ -26,6 +26,7 @@ import {
   type TiltState,
 } from './rules';
 import { BUMPERS, PLUNGER, TABLE, type FlipperSide } from './table';
+import { consumeSteps } from './timing';
 
 export type LaneView = { id: 'l' | 'c' | 'r'; lit: boolean };
 export type BumperView = { id: string; hits: number };
@@ -80,7 +81,7 @@ type Setters = {
   setBumpers: (value: BumperView[]) => void;
 };
 
-type BallTrack = { state: StuckState; last: { x: number; y: number }; window: number };
+type BallTrack = { state: StuckState; last: { x: number; y: number }; window: number; apex: number };
 
 type PlungerCharge = { held: boolean; charge: number };
 
@@ -155,6 +156,7 @@ export function createRuntime(setters: Setters): Runtime {
   let pendingSpawn = false;
   let searchCount = 0;
   let shake = 0;
+  const accumulator = { value: 0 };
 
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const addShake = (amount: number) => {
@@ -179,6 +181,7 @@ export function createRuntime(setters: Setters): Runtime {
   })));
 
   const spawnParticles = (x: number, y: number, col: string, count = 14) => {
+    if (prefersReducedMotion()) return;
     for (let index = 0; index < count; index += 1) {
       const angle = Math.random() * Math.PI * 2;
       const speed = 1.6 + Math.random() * 3.6;
@@ -232,7 +235,7 @@ export function createRuntime(setters: Setters): Runtime {
     const ball = createBall(x, y);
     Matter.World.add(world.world, ball);
     balls.push(ball);
-    tracks.set(ball, { state: { stillFor: 0, searchedAt: null }, last: { x, y }, window: 0 });
+    tracks.set(ball, { state: { stillFor: 0, searchedAt: null }, last: { x, y }, window: 0, apex: 0.6 });
     setters.setBallInPlay(balls.length);
     if (x > PLUNGER.left && x < PLUNGER.right && y > PLUNGER.top) {
       plungerBall = ball;
@@ -241,6 +244,7 @@ export function createRuntime(setters: Setters): Runtime {
   };
 
   const spawnNext = () => {
+    tiltTimer = 0;
     tilt = createTiltState();
     tilted = false;
     tiltApplied = false;
@@ -358,6 +362,7 @@ export function createRuntime(setters: Setters): Runtime {
   };
 
   const nudge = (direction: 'left' | 'right' | 'up') => {
+    if (balls.length === 0 || pendingSpawn || gameOver) return;
     const result = addNudge(tilt, performance.now());
     if (!result.accepted) return;
     tilt = result.state;
@@ -388,6 +393,9 @@ export function createRuntime(setters: Setters): Runtime {
     floats.length = 0;
     for (const lane of lanes) lane.lit = false;
     for (const lane of world.lanes) (lane as Matter.Body & { lit?: boolean }).lit = false;
+    for (const body of [...world.bumpers, ...world.slings]) {
+      (body as Matter.Body & { flash?: number }).flash = 0;
+    }
     for (const target of world.targets) {
       (target as Matter.Body & { dropHit?: number }).dropHit = 0;
       target.collisionFilter.mask = 0xFFFFFFFF;
@@ -407,6 +415,7 @@ export function createRuntime(setters: Setters): Runtime {
     spawnTimer = 0;
     pendingSpawn = false;
     searchCount = 0;
+    accumulator.value = 0;
     lastSearch = null;
     shake = 0;
     keys.left = false;
@@ -428,6 +437,8 @@ export function createRuntime(setters: Setters): Runtime {
     setters.setTiltLevel(0);
     setters.setTilted(false);
     setters.setSearchCount(0);
+    lastMessage = '';
+    setters.setLastMessage('');
     pushLanes();
     pushBumpers();
   };
@@ -545,6 +556,11 @@ export function createRuntime(setters: Setters): Runtime {
   const simulate = (dtMs: number) => {
     const dt = dtMs / 1000;
 
+    for (const body of [...world.bumpers, ...world.slings]) {
+      const item = body as Matter.Body & { flash?: number };
+      if (item.flash) item.flash = Math.max(0, item.flash - dt * 60);
+    }
+
     if (plunger.held) plunger.charge = Math.min(1, plunger.charge + dt * 1.8);
 
     if (tiltTimer > 0) {
@@ -600,11 +616,43 @@ export function createRuntime(setters: Setters): Runtime {
     driveFlipper(world.flippers.right, keys.right);
 
     for (const ball of balls) {
-      const inLane = ball.position.x > PLUNGER.left && ball.position.y > PLUNGER.top;
+      const inLane = ball.position.x > PLUNGER.left && ball.position.x < PLUNGER.right + 4 && ball.position.y > 140;
       clampBallSpeed(ball, inLane ? 24 : 19);
       if (ball.position.x > 398 && ball.position.x < 424 && ball.position.y > 120 && ball.position.y < 225 && ball.velocity.x > 0) {
         Matter.Body.setPosition(ball, { x: 397, y: ball.position.y });
         Matter.Body.setVelocity(ball, { x: -Math.abs(ball.velocity.x) * 0.8, y: ball.velocity.y });
+      }
+      const track = tracks.get(ball);
+      if (track) {
+        track.apex = Math.max(0, track.apex - dt);
+        if (track.apex === 0 && Math.hypot(ball.velocity.x, ball.velocity.y) < 0.3) {
+          for (const bumper of world.bumpers) {
+            if (
+              ball.position.y < bumper.position.y - 4
+              && Math.hypot(ball.position.x - bumper.position.x, ball.position.y - bumper.position.y) < 50
+            ) {
+              Matter.Body.setVelocity(ball, {
+                x: ball.velocity.x + (Math.random() < 0.5 ? -0.9 : 0.9),
+                y: ball.velocity.y + 0.2,
+              });
+              track.apex = 0.6;
+              break;
+            }
+          }
+        }
+        if (track.apex === 0 && Math.hypot(ball.velocity.x, ball.velocity.y) < 0.4) {
+          for (const sling of world.slings) {
+            if (Math.hypot(ball.position.x - sling.position.x, ball.position.y - sling.position.y) < 55) {
+              const angle = Math.random() * Math.PI * 2;
+              Matter.Body.setVelocity(ball, {
+                x: ball.velocity.x + Math.cos(angle) * 1.2,
+                y: ball.velocity.y + Math.sin(angle) * 1.2 - 0.3,
+              });
+              track.apex = 0.6;
+              break;
+            }
+          }
+        }
       }
     }
 
@@ -622,7 +670,7 @@ export function createRuntime(setters: Setters): Runtime {
       track.window += dt;
       if (track.window < 2) continue;
       const moved = Math.hypot(ball.position.x - track.last.x, ball.position.y - track.last.y);
-      const inLane = ball.position.x > PLUNGER.left && ball.position.y > PLUNGER.top;
+      const inLane = ball.position.x > PLUNGER.left && ball.position.x < PLUNGER.right + 4 && ball.position.y > 140;
       const canSearch = !inLane && !keys.left && !keys.right;
       const result = updateStuck(track.state, moved, track.window, canSearch);
       track.state = result.state;
@@ -639,9 +687,10 @@ export function createRuntime(setters: Setters): Runtime {
       if (result.replace) {
         const { x, y } = ball.position;
         removeBall(ball);
-        spawnBall(230, 150);
+        const replacement = spawnBall(210, 140);
+        Matter.Body.setVelocity(replacement, { x: 1.6, y: 0.4 });
         spawnParticles(x, y, '#9fdfff', 12);
-        setMessage('BILLE REPLACÉE');
+        setMessage('BILLE REMPLACÉE');
       }
     }
 
@@ -649,13 +698,8 @@ export function createRuntime(setters: Setters): Runtime {
   };
 
   const advance = (dtMs: number) => {
-    let remaining = Math.min(dtMs, 50);
-    let steps = 0;
-    while (remaining > 0 && steps < 5) {
-      simulate(STEP_MS);
-      remaining -= STEP_MS;
-      steps += 1;
-    }
+    const steps = consumeSteps(accumulator, dtMs, STEP_MS, 5);
+    for (let index = 0; index < steps; index += 1) simulate(STEP_MS);
   };
 
   const getState = (): DebugState => ({
@@ -926,7 +970,7 @@ export function usePinball(): PinballApi {
     started,
     lastMessage,
     tiltLevel,
-    tiltWarnings: Math.min(3, Math.floor(tiltLevel)),
+    tiltWarnings: Math.min(3, Math.ceil(tiltLevel)),
     tilted,
     searchCount,
     lanes,

@@ -67,14 +67,14 @@ export const FLIPPERS: Record<FlipperSide, FlipperDef> = {
 
 export const BUMPERS: BumperDef[] = [
   { id: 'b1', x: 230, y: 255, radius: 24, base: 500 },
-  { id: 'b2', x: 170, y: 345, radius: 24, base: 500 },
+  { id: 'b2', x: 180, y: 350, radius: 24, base: 500 },
   { id: 'b3', x: 290, y: 345, radius: 24, base: 500 },
 ];
 
 export const TARGETS: TargetDef[] = [
-  { id: 't1', x: 104, y: 185, width: 18, height: 30, index: 0 },
-  { id: 't2', x: 104, y: 225, width: 18, height: 30, index: 1 },
-  { id: 't3', x: 104, y: 265, width: 18, height: 30, index: 2 },
+  { id: 't1', x: 112, y: 185, width: 18, height: 30, index: 0 },
+  { id: 't2', x: 112, y: 225, width: 18, height: 30, index: 1 },
+  { id: 't3', x: 112, y: 265, width: 18, height: 30, index: 2 },
 ];
 
 export const LANES: LaneDef[] = [
@@ -100,7 +100,7 @@ export const SLINGS: SlingDef[] = [
   {
     side: 'right',
     points: [
-      { x: 390, y: 592 },
+      { x: 365, y: 592 },
       { x: 292, y: 566 },
       { x: 340, y: 520 },
     ],
@@ -190,7 +190,7 @@ export const RAILS: Segment[] = [
   ...segmentsFromPoints(arch, 'arch', 10),
   ...segmentsFromPoints(
     [
-      { x: 66, y: 220 },
+      { x: 66, y: 190 },
       { x: 66, y: 330 },
       { x: 100, y: 380 },
       { x: 130, y: 420 },
@@ -200,7 +200,7 @@ export const RAILS: Segment[] = [
   ),
   ...segmentsFromPoints(
     [
-      { x: 368, y: 220 },
+      { x: 368, y: 190 },
       { x: 368, y: 330 },
       { x: 340, y: 380 },
       { x: 310, y: 420 },
@@ -237,15 +237,15 @@ export const RAILS: Segment[] = [
   ),
   ...segmentsFromPoints(
     [
-      { x: 390, y: 592 },
-      { x: 365, y: 615 },
+      { x: 365, y: 592 },
+      { x: 355, y: 615 },
       { x: 345, y: 625 },
     ],
     'inlane:right:feed',
     8,
   ),
-  { a: { x: 94, y: 175 }, b: { x: 94, y: 295 }, thickness: 8, label: 'targets:back' },
-  { a: { x: 90, y: 300 }, b: { x: 130, y: 320 }, thickness: 8, label: 'targets:ramp' },
+  { a: { x: 102, y: 175 }, b: { x: 102, y: 282 }, thickness: 8, label: 'targets:back' },
+  { a: { x: 100, y: 300 }, b: { x: 135, y: 315 }, thickness: 8, label: 'targets:ramp' },
   { a: { x: 452, y: 200 }, b: { x: 452, y: 700 }, thickness: 10, label: 'plunger:outer' },
   { a: { x: 410, y: 200 }, b: { x: 410, y: 700 }, thickness: 10, label: 'plunger:inner' },
   ...segmentsFromPoints(launchCurve, 'plunger:curve', 10),
