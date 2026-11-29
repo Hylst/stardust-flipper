@@ -1,9 +1,21 @@
 import Matter from 'matter-js';
 import {
   TABLE,
+  PLUNGER,
+  FLIPPERS,
+  RAILS,
+  SLINGS,
+  BUMPERS,
+  TARGETS,
+  LANES,
+  POSTS,
+  SENSORS,
+  DRAIN,
   rotatePoint,
   type FlipperDef,
   type FlipperSide,
+  type Segment,
+  type SlingDef,
 } from './table';
 
 export type FlipperBody = {
@@ -21,6 +33,7 @@ export type World = {
   targets: Matter.Body[];
   lanes: Matter.Body[];
   orbits: Matter.Body[];
+  posts: Matter.Body[];
   drain: Matter.Body;
   spring: Matter.Body;
   gate: Matter.Body;
@@ -132,4 +145,144 @@ export function nudgeBalls(balls: Matter.Body[], direction: 'left' | 'right' | '
       y: ball.velocity.y + impulse.y,
     });
   }
+}
+
+function createRail(segment: Segment): Matter.Body {
+  const dx = segment.b.x - segment.a.x;
+  const dy = segment.b.y - segment.a.y;
+  const length = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx);
+  return Matter.Bodies.rectangle(
+    (segment.a.x + segment.b.x) / 2,
+    (segment.a.y + segment.b.y) / 2,
+    length,
+    segment.thickness,
+    {
+      isStatic: true,
+      angle,
+      restitution: 0.3,
+      friction: 0.04,
+      label: `rail:${segment.label}`,
+    },
+  );
+}
+
+function createSling(sling: SlingDef): Matter.Body {
+  const [p0, p1, p2] = sling.points;
+  const cx = (p0.x + p1.x + p2.x) / 3;
+  const cy = (p0.y + p1.y + p2.y) / 3;
+  const verts = [p0, p1, p2].map((point) => ({ x: point.x - cx, y: point.y - cy }));
+  return Matter.Bodies.fromVertices(cx, cy, [verts], {
+    isStatic: true,
+    restitution: 1.31,
+    friction: 0.03,
+    label: `sling:${sling.side}`,
+  }, true);
+}
+
+export function createWorld(): World {
+  const engine = createEngine();
+  engine.gravity.y = 0.95;
+  const world = engine.world;
+
+  const rails = RAILS.map(createRail);
+  const slings = SLINGS.map(createSling);
+
+  const bumpers = BUMPERS.map((bumper) => Matter.Bodies.circle(bumper.x, bumper.y, bumper.radius, {
+    isStatic: true,
+    restitution: 1.48,
+    friction: 0,
+    label: `bumper:${bumper.id}`,
+  }));
+
+  const targets = TARGETS.map((target) => {
+    const body = Matter.Bodies.rectangle(target.x, target.y, target.width, target.height, {
+      isStatic: true,
+      restitution: 0.7,
+      label: `target:${target.id}`,
+    });
+    (body as Matter.Body & { dropHit: number; targetIndex: number }).dropHit = 0;
+    (body as Matter.Body & { dropHit: number; targetIndex: number }).targetIndex = target.index;
+    return body;
+  });
+
+  const lanes = LANES.map((lane) => Matter.Bodies.rectangle(lane.x, lane.y, lane.width, lane.height, {
+    isStatic: true,
+    isSensor: true,
+    label: `lane:${lane.id}`,
+  }));
+
+  const orbits = SENSORS
+    .filter((sensor) => sensor.id.startsWith('orbit:'))
+    .map((sensor) => Matter.Bodies.rectangle(sensor.x, sensor.y, sensor.width, sensor.height, {
+      isStatic: true,
+      isSensor: true,
+      label: sensor.id,
+    }));
+
+  const posts = POSTS.map((post, index) => Matter.Bodies.circle(post.x, post.y, post.radius, {
+    isStatic: true,
+    restitution: 0.7,
+    label: `post:${index}`,
+  }));
+
+  const drain = Matter.Bodies.rectangle(DRAIN.x, DRAIN.y, DRAIN.width, DRAIN.height, {
+    isStatic: true,
+    isSensor: true,
+    label: 'drain',
+  });
+
+  const spring = Matter.Bodies.rectangle(
+    PLUNGER.spawnX,
+    PLUNGER.springY,
+    PLUNGER.right - PLUNGER.left - 6,
+    10,
+    {
+      isStatic: true,
+      restitution: 0,
+      friction: 0.6,
+      label: 'plungerSpring',
+    },
+  );
+
+  const gate = Matter.Bodies.rectangle(410, 150, 24, 40, {
+    isStatic: true,
+    isSensor: true,
+    label: 'plungerGate',
+  });
+
+  const left = createFlipper({ ...FLIPPERS.left });
+  const right = createFlipper({ ...FLIPPERS.right });
+
+  Matter.World.add(world, [
+    ...rails,
+    ...slings,
+    ...bumpers,
+    ...targets,
+    ...lanes,
+    ...orbits,
+    ...posts,
+    drain,
+    spring,
+    gate,
+    left.body,
+    left.constraint,
+    right.body,
+    right.constraint,
+  ]);
+
+  return {
+    engine,
+    world,
+    flippers: { left, right },
+    balls: [],
+    bumpers,
+    targets,
+    lanes,
+    orbits,
+    posts,
+    drain,
+    spring,
+    gate,
+  };
 }
