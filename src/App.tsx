@@ -267,7 +267,7 @@ export default function App() {
                       type="button"
                       onClick={() => setImmersive(false)}
                       aria-label="Quitter le plein écran"
-                      className="rounded-full border border-cyan-300/30 bg-slate-950/80 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100 transition hover:border-cyan-200/60 sm:px-3"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-cyan-300/30 bg-slate-950/80 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100 transition hover:border-cyan-200/60 sm:px-3"
                     >
                       ✕<span className="ml-1 hidden sm:inline">Quitter</span>
                     </button>

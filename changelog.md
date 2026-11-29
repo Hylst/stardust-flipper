@@ -6,6 +6,7 @@
 - En immersion, le plateau, le bandeau DMD et le pied du flipper occupent la hauteur disponible (796 x 1280 en 2560 x 1440), sans tableaux lateraux.
 - Mise en page responsive : conteneur limite a 1560 px, plateau jusqu'a 760 px selon la hauteur, colonnes a 290 px ; les rails decoratifs disparaissent sur mobile.
 - Le bandeau, le plateau et le pied partagent la meme largeur ; le bouton Quitter est loge dans le bandeau pour ne rien recouvrir.
+- Le bouton Quitter mesure 44 px de cote en immersion, y compris sur mobile ou seul le symbole reste visible.
 
 ## 1.1.0 - 2026-11-29
 
