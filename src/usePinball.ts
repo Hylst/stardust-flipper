@@ -155,6 +155,12 @@ export function createRuntime(setters: Setters): Runtime {
   let pendingSpawn = false;
   let searchCount = 0;
   let shake = 0;
+
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const addShake = (amount: number) => {
+    if (prefersReducedMotion()) return;
+    shake = Math.min(8, shake + amount);
+  };
   let lastMessage = '';
   let lastSearch: { x: number; y: number } | null = null;
   let plungerBall: Matter.Body | null = null;
@@ -310,7 +316,7 @@ export function createRuntime(setters: Setters): Runtime {
     pushBumpers();
     setters.setJackpotCount(0);
     spawnParticles(230, 250, '#ffd9ff', 52);
-    shake = 12;
+    addShake(12);
     audio.beep(440, 0.22, 'square', 0.21);
     window.setTimeout(() => audio.beep(660, 0.2, 'square', 0.19), 140);
     window.setTimeout(() => audio.beep(880, 0.33, 'square', 0.19), 278);
@@ -357,7 +363,7 @@ export function createRuntime(setters: Setters): Runtime {
     tilt = result.state;
     setters.setTiltLevel(tilt.level);
     nudgeBalls(balls, direction);
-    shake = Math.min(8, shake + 3.5);
+    addShake(3.5);
     audio.beep(120, 0.08, 'sawtooth', 0.18, 80);
     if (result.warning) setMessage('ATTENTION TILT');
     if (result.tilted) {
@@ -442,7 +448,7 @@ export function createRuntime(setters: Setters): Runtime {
     (body as Matter.Body & { flash?: number }).flash = 20;
     addScore(scoreBumper(multiball), body.position.x, body.position.y - 34);
     spawnParticles(body.position.x, body.position.y, '#ffe37a', 13);
-    shake = Math.min(shake + 1.9, 7.5);
+    addShake(1.9);
     audio.beep(670 + Math.random() * 120, 0.087, 'square', 0.13);
     audio.beep(1020, 0.055, 'triangle', 0.07);
     const dx = ball.position.x - body.position.x;
@@ -478,7 +484,7 @@ export function createRuntime(setters: Setters): Runtime {
       audio.beep(480, 0.12, 'square', 0.17);
       window.setTimeout(() => audio.beep(660, 0.12, 'square', 0.15), 90);
       window.setTimeout(() => audio.beep(900, 0.2, 'square', 0.15), 175);
-      shake = 6.5;
+      addShake(6.5);
       pushLanes();
     }
   };
@@ -645,7 +651,7 @@ export function createRuntime(setters: Setters): Runtime {
         setters.setSearchCount(searchCount);
         setMessage('RECHERCHE DE BILLE');
         nudgeBalls([ball], Math.random() < 0.5 ? 'left' : 'right');
-        shake = Math.min(8, shake + 3);
+        addShake(3);
       }
       if (result.replace) {
         const { x, y } = ball.position;
