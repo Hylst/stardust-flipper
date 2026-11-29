@@ -85,7 +85,7 @@ export function createBall(x: number, y: number): Matter.Body {
   return Matter.Bodies.circle(x, y, TABLE.ballRadius, {
     restitution: 0.3,
     friction: 0.03,
-    frictionAir: 0.0012,
+    frictionAir: 0.0022,
     density: 0.0022,
     label: `ball:${ballSequence}`,
   });
@@ -134,12 +134,12 @@ export function clampBallSpeed(ball: Matter.Body, maxStep: number): void {
   });
 }
 
-export function nudgeBalls(balls: Matter.Body[], direction: 'left' | 'right' | 'up'): void {
+export function nudgeBalls(balls: Matter.Body[], direction: 'left' | 'right' | 'up', scale = 1): void {
   const impulse = direction === 'left'
-    ? { x: -4.5, y: -1.2 }
+    ? { x: -4.5 * scale, y: -1.2 * scale }
     : direction === 'right'
-      ? { x: 4.5, y: -1.2 }
-      : { x: 0, y: -4.0 };
+      ? { x: 4.5 * scale, y: -1.2 * scale }
+      : { x: 0, y: -4.0 * scale };
   for (const ball of balls) {
     Matter.Body.setVelocity(ball, {
       x: ball.velocity.x + impulse.x,
@@ -175,7 +175,7 @@ function createSling(sling: SlingDef): Matter.Body {
   const verts = [p0, p1, p2].map((point) => ({ x: point.x - cx, y: point.y - cy }));
   return Matter.Bodies.fromVertices(cx, cy, [verts], {
     isStatic: true,
-    restitution: 1.31,
+    restitution: 0.95,
     friction: 0.03,
     label: `sling:${sling.side}`,
   }, true);
@@ -191,7 +191,7 @@ export function createWorld(): World {
 
   const bumpers = BUMPERS.map((bumper) => Matter.Bodies.circle(bumper.x, bumper.y, bumper.radius, {
     isStatic: true,
-    restitution: 1.48,
+    restitution: 0.95,
     friction: 0,
     label: `bumper:${bumper.id}`,
   }));

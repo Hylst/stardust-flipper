@@ -13,7 +13,7 @@ export type DebugState = {
   shake: number;
   lastMessage: string;
   lastSearch: { x: number; y: number } | null;
-  balls: Array<{ x: number; y: number; vx: number; vy: number }>;
+  balls: Array<{ x: number; y: number; vx: number; vy: number; static: boolean; sleeping: boolean }>;
   pivots: { left: DebugPoint; right: DebugPoint };
   tips: { left: DebugPoint; right: DebugPoint };
 };

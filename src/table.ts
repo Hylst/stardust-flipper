@@ -43,7 +43,7 @@ export const PLUNGER = {
   spawnX: 431,
   spawnY: 681,
   exitX: 390,
-  exitY: 170,
+  exitY: 160,
 } as const;
 
 export const FLIPPERS: Record<FlipperSide, FlipperDef> = {
@@ -181,7 +181,7 @@ export function flipperTip(def: FlipperDef, angle = def.restAngle): Point {
   };
 }
 
-const arch = arcPoints(217, 190, 185, 134, Math.PI, 0, 17);
+const arch = arcPoints(217, 190, 185, 134, Math.PI, 5.596, 15);
 const launchCurve = arcPoints(390, 200, 62, 62, 0, -Math.PI / 2, 9);
 
 export const RAILS: Segment[] = [
@@ -190,7 +190,7 @@ export const RAILS: Segment[] = [
   ...segmentsFromPoints(arch, 'arch', 10),
   ...segmentsFromPoints(
     [
-      { x: 66, y: 190 },
+      { x: 66, y: 220 },
       { x: 66, y: 330 },
       { x: 100, y: 380 },
       { x: 130, y: 420 },
@@ -200,7 +200,7 @@ export const RAILS: Segment[] = [
   ),
   ...segmentsFromPoints(
     [
-      { x: 368, y: 190 },
+      { x: 368, y: 220 },
       { x: 368, y: 330 },
       { x: 340, y: 380 },
       { x: 310, y: 420 },

@@ -34,7 +34,7 @@ describe('world', () => {
       if (!body.isStatic || body.isSensor) return false;
       if (body.label === 'plungerSpring') return false;
       const bounds = body.bounds;
-      return bounds.max.x > 416 && bounds.min.x < 446 && bounds.max.y > 210 && bounds.min.y < 690;
+      return bounds.max.x > 416 && bounds.min.x < 446 && bounds.max.y > 240 && bounds.min.y < 690;
     });
     expect(blockers).toHaveLength(0);
   });

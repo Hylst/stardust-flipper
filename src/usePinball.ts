@@ -455,8 +455,8 @@ export function createRuntime(setters: Setters): Runtime {
     const dy = ball.position.y - body.position.y;
     const length = Math.max(0.001, Math.hypot(dx, dy));
     Matter.Body.setVelocity(ball, {
-      x: ball.velocity.x + (dx / length) * 1.0,
-      y: ball.velocity.y + (dy / length) * 1.0,
+      x: ball.velocity.x + (dx / length) * 0.08,
+      y: ball.velocity.y + (dy / length) * 0.08,
     });
     const totalHits = [...bumperHits.values()].reduce((sum, value) => sum + value, 0);
     setters.setJackpotCount(totalHits);
@@ -602,26 +602,9 @@ export function createRuntime(setters: Setters): Runtime {
     for (const ball of balls) {
       const inLane = ball.position.x > PLUNGER.left && ball.position.y > PLUNGER.top;
       clampBallSpeed(ball, inLane ? 24 : 19);
-      if (ball.position.x > 398 && ball.position.x < 424 && ball.position.y > 120 && ball.position.y < 190 && ball.velocity.x > 0) {
+      if (ball.position.x > 398 && ball.position.x < 424 && ball.position.y > 120 && ball.position.y < 225 && ball.velocity.x > 0) {
         Matter.Body.setPosition(ball, { x: 397, y: ball.position.y });
         Matter.Body.setVelocity(ball, { x: -Math.abs(ball.velocity.x) * 0.8, y: ball.velocity.y });
-      }
-      // Un groupe de bumpers ne doit pas servir de piege : une bille presque
-      // immobile dans leur zone recoit une poussee qui la fait sortir.
-      if (Math.hypot(ball.velocity.x, ball.velocity.y) < 0.8) {
-        for (const bumper of world.bumpers) {
-          const dx = ball.position.x - bumper.position.x;
-          const dy = ball.position.y - bumper.position.y;
-          const distance = Math.max(0.001, Math.hypot(dx, dy));
-          if (distance < (bumper.circleRadius ?? 24) + 46) {
-            const angle = Math.random() * Math.PI * 2;
-            Matter.Body.setVelocity(ball, {
-              x: ball.velocity.x + Math.cos(angle) * 2.0,
-              y: ball.velocity.y + Math.sin(angle) * 2.0 - 0.4,
-            });
-            break;
-          }
-        }
       }
     }
 
@@ -650,7 +633,7 @@ export function createRuntime(setters: Setters): Runtime {
         lastSearch = { x: ball.position.x, y: ball.position.y };
         setters.setSearchCount(searchCount);
         setMessage('RECHERCHE DE BILLE');
-        nudgeBalls([ball], Math.random() < 0.5 ? 'left' : 'right');
+        nudgeBalls([ball], Math.random() < 0.5 ? 'left' : 'right', 0.35);
         addShake(3);
       }
       if (result.replace) {
@@ -693,6 +676,8 @@ export function createRuntime(setters: Setters): Runtime {
       y: ball.position.y,
       vx: ball.velocity.x,
       vy: ball.velocity.y,
+      static: ball.isStatic,
+      sleeping: ball.isSleeping,
     })),
     pivots: {
       left: flipperPivotPoint(world.flippers.left),
