@@ -3,6 +3,48 @@
 .flipper-mobile-bar {
   display: none;
 }
+
+/* Largeur commune au bandeau, au plateau et au pied du flipper. */
+.flipper-width {
+  width: min(84vw, 580px);
+}
+
+@media (min-width: 640px) {
+  .flipper-width {
+    width: min(78vw, 760px, max(580px, calc((100dvh - 20rem) * 460 / 740)));
+  }
+}
+
+/* Immersion : le plateau est cale sur la hauteur disponible. */
+.flipper-cabinet--immersive {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px;
+  padding-bottom: calc(8px + 150px);
+  background: #06070e;
+}
+
+.flipper-cabinet--immersive .flipper-width {
+  width: min(calc(100vw - 1rem), calc((100dvh - 10rem) * 460 / 740));
+}
+
+@media (min-width: 1280px) {
+  .flipper-cabinet--immersive {
+    padding-bottom: 8px;
+  }
+}
+
+@media (max-width: 1279px) {
+  .flipper-cabinet--immersive .flipper-width {
+    width: min(calc(100vw - 1rem), calc((100dvh - 18rem) * 460 / 740));
+  }
+}
 @media (max-width: 1279px) {
   .flipper-mobile-bar {
     display: flex;

@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.2.0 - 2026-11-29
+
+- Mode plein ecran : bouton dans l'en-tete, touche F, Echap ou bouton Quitter pour revenir ; la partie continue derriere.
+- En immersion, le plateau, le bandeau DMD et le pied du flipper occupent la hauteur disponible (796 x 1280 en 2560 x 1440), sans tableaux lateraux.
+- Mise en page responsive : conteneur limite a 1560 px, plateau jusqu'a 760 px selon la hauteur, colonnes a 290 px ; les rails decoratifs disparaissent sur mobile.
+- Le bandeau, le plateau et le pied partagent la meme largeur ; le bouton Quitter est loge dans le bandeau pour ne rien recouvrir.
+
 ## 1.1.0 - 2026-11-29
 
 - Plateau redessiné : arche continue, orbites gauche et droite, trois voies hautes, trois bumpers, banque de cibles, inlanes et outlanes, slingshots séparés. Aucun creux plus étroit qu'une bille.

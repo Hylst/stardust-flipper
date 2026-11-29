@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { TABLE } from './table';
 import { usePinball } from './usePinball';
 
@@ -32,6 +32,35 @@ export default function App() {
     setPlunger,
   } = pinball;
 
+  const [immersive, setImmersive] = useState(false);
+
+  useEffect(() => {
+    if (gameOver) setImmersive(false);
+    else if (started) setImmersive(true);
+  }, [started, gameOver]);
+
+  useEffect(() => {
+    document.body.style.overflow = immersive ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [immersive]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      if (event.key.toLowerCase() === 'f' && started) {
+        event.preventDefault();
+        setImmersive((value) => !value);
+      } else if (event.key === 'Escape' && immersive) {
+        event.preventDefault();
+        setImmersive(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [started, immersive]);
+
   const jackpotPct = Math.min(100, Math.round((jackpotCount / 22) * 100));
   const multiplierDots = useMemo(() => Array.from({ length: 6 }, (_, index) => index + 1), []);
 
@@ -57,8 +86,8 @@ export default function App() {
         />
       </div>
 
-      <div className="relative w-full max-w-none mx-auto px-3 lg:px-5 py-4 lg:py-5">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-7">
+      <div className="relative w-full max-w-[1560px] mx-auto px-3 lg:px-5 py-4 lg:py-5">
+        <div className={`flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-7 ${immersive ? 'hidden' : 'flex'}`}>
           <div>
             <div className="text-[11px] tracking-widest text-[#ff99d7]/90 font-[600]" style={{ fontFamily: '"Fragment Mono", monospace' }}>
               CRÉÉ PAR GEOFFROY STREIT • AVEC IA • 2026
@@ -74,15 +103,22 @@ export default function App() {
               FLIPPER RÉTRO • FLIPPERS 100 PX • TILT ACTIF • JACKPOT MULTIBOULE
             </div>
           </div>
-          <div className="flex flex-wrap gap-3 sm:gap-5 text-[11px]" style={{ fontFamily: '"Fragment Mono", monospace' }}>
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-[11px]" style={{ fontFamily: '"Fragment Mono", monospace' }}>
             <div className="px-3.5 py-2 rounded-full bg-white/[0.059] border border-white/[0.12] text-zinc-300">60 HZ • PHYSIQUE MATTER.JS</div>
             <div className="px-3.5 py-2 rounded-full bg-white/[0.059] border border-white/[0.12] text-zinc-300">TILT X / C / V</div>
             <div className="px-3.5 py-2 rounded-full bg-white/[0.059] border border-white/[0.12] text-zinc-300">RECHERCHE DE BILLE</div>
+            <button
+              type="button"
+              onClick={() => setImmersive(true)}
+              className="px-3.5 py-2 rounded-full bg-cyan-300 text-zinc-900 font-[700] border border-cyan-200 hover:brightness-[1.04] transition"
+            >
+              ⛶ PLEIN ÉCRAN (F)
+            </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-[290px_minmax(520px,1fr)_290px] gap-5 items-start">
-          <div className="order-2 xl:order-1">
+        <div className="grid grid-cols-1 xl:grid-cols-[290px_minmax(0,1fr)_290px] gap-5 items-start">
+          <div className={`order-2 xl:order-1 ${immersive ? 'hidden' : ''}`}>
             <div className="rounded-[26px] border border-white/[0.115] bg-zinc-950/55 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.72)] p-5 sm:p-6">
               <div className="text-[11px] text-zinc-400 tracking-widest" style={{ fontFamily: '"Fragment Mono", monospace' }}>TABLEAU DE BORD DMD</div>
 
@@ -204,19 +240,38 @@ export default function App() {
           </div>
 
           <div className="order-1 xl:order-2 flex justify-center">
-            <div className="relative rounded-[34px] border border-zinc-700 bg-[#1a1619] shadow-[0_40px_130px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.05)] p-[20px] sm:p-[28px] select-none" style={{ background: 'linear-gradient(165deg, #353036 0%, #19151a 32%, #100d12 100%)' }}>
-              <div className="absolute -left-[16px] top-8 bottom-8 w-[16px] rounded-l-[20px] opacity-[.88]" style={{ background: 'linear-gradient(90deg, #3a231a, #7d4d2e 55%, #a86a3d)' }} />
-              <div className="absolute -right-[16px] top-8 bottom-8 w-[16px] rounded-r-[20px] opacity-[.88]" style={{ background: 'linear-gradient(270deg, #3a231a, #7d4d2e 55%, #a86a3d)' }} />
+            <div
+              className={immersive
+                ? 'flipper-cabinet--immersive select-none'
+                : 'relative rounded-[34px] border border-zinc-700 bg-[#1a1619] shadow-[0_40px_130px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.05)] p-[20px] sm:p-[28px] select-none'}
+              style={immersive ? undefined : { background: 'linear-gradient(165deg, #353036 0%, #19151a 32%, #100d12 100%)' }}
+            >
+              {!immersive && (
+                <>
+                  <div className="absolute -left-[16px] top-8 bottom-8 hidden w-[16px] rounded-l-[20px] opacity-[.88] sm:block" style={{ background: 'linear-gradient(90deg, #3a231a, #7d4d2e 55%, #a86a3d)' }} />
+                  <div className="absolute -right-[16px] top-8 bottom-8 hidden w-[16px] rounded-r-[20px] opacity-[.88] sm:block" style={{ background: 'linear-gradient(270deg, #3a231a, #7d4d2e 55%, #a86a3d)' }} />
+                </>
+              )}
 
-              <div className="w-[min(78vw,580px)] max-w-[88vw] rounded-[18px] bg-[#0c1020] border border-cyan-300/15 mb-[16px] px-4 py-3 flex items-center justify-between shadow-inner" style={{ boxShadow: 'inset 0 0 32px rgba(73,224,255,0.07)' }}>
-                <div className="text-[11px] text-cyan-200/90 tracking-wide" role="status" aria-live="polite" style={{ fontFamily: '"Fragment Mono", monospace' }}>
+              <div className="flipper-width rounded-[18px] bg-[#0c1020] border border-cyan-300/15 mb-[16px] px-4 py-3 flex items-center justify-between shadow-inner" style={{ boxShadow: 'inset 0 0 32px rgba(73,224,255,0.07)' }}>
+                <div className="min-w-0 flex-1 truncate text-[11px] text-cyan-200/90 tracking-wide" role="status" aria-live="polite" style={{ fontFamily: '"Fragment Mono", monospace' }}>
                   {lastMessage}
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-zinc-300" style={{ fontFamily: '"Fragment Mono", monospace' }}>
+                <div className="ml-2 flex shrink-0 items-center gap-2 text-[11px] text-zinc-300" style={{ fontFamily: '"Fragment Mono", monospace' }}>
                   <span className={`px-2 py-1 rounded-full border ${tilted ? 'border-rose-400/60 text-rose-200 bg-rose-400/10' : multiball ? 'border-fuchsia-400/60 text-fuchsia-200 bg-fuchsia-400/10' : 'border-zinc-700 text-zinc-400'}`}>
                     {tilted ? 'TILT' : multiball ? 'MULTIBOULE' : 'SIMPLE'}
                   </span>
                   <span className="text-zinc-400">×{multiplier}</span>
+                  {immersive && (
+                    <button
+                      type="button"
+                      onClick={() => setImmersive(false)}
+                      aria-label="Quitter le plein écran"
+                      className="rounded-full border border-cyan-300/30 bg-slate-950/80 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100 transition hover:border-cyan-200/60 sm:px-3"
+                    >
+                      ✕<span className="ml-1 hidden sm:inline">Quitter</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -226,7 +281,7 @@ export default function App() {
                   width={TABLE.width}
                   height={TABLE.height}
                   aria-label="Plateau de flipper Stardust. Utilisez les boutons ou le clavier pour les flippers, le plongeur et le tilt."
-                  className="block w-[min(78vw,580px)] max-w-[88vw] h-auto touch-none"
+                  className="flipper-width block h-auto touch-none"
                   style={{ aspectRatio: `${TABLE.width}/${TABLE.height}` }}
                 />
                 {!started && (
@@ -253,7 +308,7 @@ export default function App() {
                 )}
               </div>
 
-              <div className="mt-[14px] rounded-[16px] border border-white/[0.09] bg-[#12141e]/90 px-4 py-[11px] flex items-center justify-between text-[11px] text-zinc-300" style={{ fontFamily: '"Fragment Mono", monospace' }}>
+              <div className="flipper-width mt-[14px] rounded-[16px] border border-white/[0.09] bg-[#12141e]/90 px-4 py-[11px] flex items-center justify-between text-[11px] text-zinc-300" style={{ fontFamily: '"Fragment Mono", monospace' }}>
                 <span>FLIPPER STARDUST • G.STREIT 2026</span>
                 <span className="text-zinc-400">CRÉDITS 0 • JEU LIBRE</span>
                 <span className={tilted ? 'text-rose-300' : 'text-zinc-400'}>{tilted ? 'TILT' : 'TILT ACTIF'}</span>
@@ -261,7 +316,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="order-3">
+          <div className={`order-3 ${immersive ? 'hidden' : ''}`}>
             <div className="rounded-[26px] border border-white/[0.10] bg-zinc-950/55 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.7)] p-5 sm:p-6">
               <div className="text-[11px] text-zinc-400 tracking-widest" style={{ fontFamily: '"Fragment Mono", monospace' }}>ÉTAT DES VOIES</div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -358,7 +413,7 @@ export default function App() {
           >SECOUER ▸</button>
         </div>
 
-        <div className="mt-10 text-center text-[11px] text-zinc-500" style={{ fontFamily: '"Fragment Mono", monospace' }}>
+        <div className={`mt-10 text-center text-[11px] text-zinc-500 ${immersive ? 'hidden' : ''}`} style={{ fontFamily: '"Fragment Mono", monospace' }}>
           Construit avec Matter.js • Canvas 2D • 2026 • Casque audio pour les SFX 8-bit
         </div>
       </div>
