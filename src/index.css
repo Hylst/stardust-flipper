@@ -45,6 +45,14 @@
     width: min(calc(100vw - 1rem), calc((100dvh - 18rem) * 460 / 740));
   }
 }
+
+/* Tablette et petit portable : la barre tactile tient sur une rangee,
+   le bandeau DMD reste au-dessus, 18rem reservaient trop de hauteur. */
+@media (min-width: 641px) and (max-width: 1279px) {
+  .flipper-cabinet--immersive .flipper-width {
+    width: min(calc(100vw - 1rem), calc((100dvh - 10rem) * 460 / 740));
+  }
+}
 @media (max-width: 1279px) {
   .flipper-mobile-bar {
     display: flex;

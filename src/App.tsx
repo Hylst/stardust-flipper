@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TABLE } from './table';
 import { usePinball } from './usePinball';
 
@@ -33,6 +33,8 @@ export default function App() {
   } = pinball;
 
   const [immersive, setImmersive] = useState(false);
+  const fullscreenButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wasImmersiveRef = useRef(false);
 
   useEffect(() => {
     if (gameOver) setImmersive(false);
@@ -45,6 +47,16 @@ export default function App() {
       document.body.style.overflow = '';
     };
   }, [immersive]);
+
+  useEffect(() => {
+    if (immersive) {
+      wasImmersiveRef.current = true;
+      canvasRef.current?.focus({ preventScroll: true });
+    } else if (wasImmersiveRef.current) {
+      wasImmersiveRef.current = false;
+      if (!gameOver) fullscreenButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [immersive, gameOver, canvasRef]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -108,6 +120,7 @@ export default function App() {
             <div className="px-3.5 py-2 rounded-full bg-white/[0.059] border border-white/[0.12] text-zinc-300">TILT X / C / V</div>
             <div className="px-3.5 py-2 rounded-full bg-white/[0.059] border border-white/[0.12] text-zinc-300">RECHERCHE DE BILLE</div>
             <button
+              ref={fullscreenButtonRef}
               type="button"
               onClick={() => setImmersive(true)}
               className="px-3.5 py-2 rounded-full bg-cyan-300 text-zinc-900 font-[700] border border-cyan-200 hover:brightness-[1.04] transition"
@@ -278,10 +291,11 @@ export default function App() {
               <div className="relative rounded-[22px] overflow-hidden bg-[#04060d] shadow-[inset_0_0_54px_rgba(0,0,0,0.98)] ring-1 ring-white/[0.11]">
                 <canvas
                   ref={canvasRef}
+                  tabIndex={-1}
                   width={TABLE.width}
                   height={TABLE.height}
                   aria-label="Plateau de flipper Stardust. Utilisez les boutons ou le clavier pour les flippers, le plongeur et le tilt."
-                  className="flipper-width block h-auto touch-none"
+                  className="flipper-width block h-auto touch-none focus:outline-none"
                   style={{ aspectRatio: `${TABLE.width}/${TABLE.height}` }}
                 />
                 {!started && (

@@ -7,6 +7,8 @@
 - Mise en page responsive : conteneur limite a 1560 px, plateau jusqu'a 760 px selon la hauteur, colonnes a 290 px ; les rails decoratifs disparaissent sur mobile.
 - Le bandeau, le plateau et le pied partagent la meme largeur ; le bouton Quitter est loge dans le bandeau pour ne rien recouvrir.
 - Le bouton Quitter mesure 44 px de cote en immersion, y compris sur mobile ou seul le symbole reste visible.
+- Le focus entre dans le plateau a l'ouverture du plein ecran et revient au bouton Plein ecran a la sortie, sauf en fin de partie.
+- En 641 a 1279 px de large, l'immersion ne reserve plus 18rem de hauteur : en 1024 x 768 le plateau passe de 298 x 480 a 378 x 608.
 
 ## 1.1.0 - 2026-11-29
 
