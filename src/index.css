@@ -6,6 +6,7 @@
 @media (max-width: 1279px) {
   .flipper-mobile-bar {
     display: flex;
+    flex-wrap: wrap;
     position: fixed;
     left: 0;
     right: 0;
@@ -18,7 +19,7 @@
     backdrop-filter: blur(10px);
   }
   .flipper-mobile-bar button {
-    flex: 1;
+    flex: 1 1 28%;
     min-width: 0;
     border-radius: 14px;
     padding: 14px 6px;
@@ -34,5 +35,14 @@
   }
   .flipper-mobile-bar button:nth-child(3) {
     background: linear-gradient(180deg, #66ddff, #1aa9dd);
+  }
+  .flipper-mobile-bar button.nudge {
+    flex: 1 1 40%;
+    padding: 10px 6px;
+    font-size: 12px;
+    color: #ffe19a;
+    background: linear-gradient(180deg, #3a2a12, #21180b);
+    border: 1px solid rgba(255, 209, 102, 0.35);
+    box-shadow: none;
   }
 }

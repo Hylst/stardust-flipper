@@ -37,13 +37,13 @@ export const PLAYFIELD = { left: 32, right: 402, top: 52, bottom: 700 } as const
 export const PLUNGER = {
   left: 410,
   right: 452,
-  top: 120,
+  top: 200,
   bottom: 700,
   springY: 698,
   spawnX: 431,
   spawnY: 681,
   exitX: 390,
-  exitY: 162,
+  exitY: 170,
 } as const;
 
 export const FLIPPERS: Record<FlipperSide, FlipperDef> = {
@@ -182,13 +182,7 @@ export function flipperTip(def: FlipperDef, angle = def.restAngle): Point {
 }
 
 const arch = arcPoints(217, 190, 185, 134, Math.PI, 0, 17);
-const launchCurve = cubicPoints(
-  { x: 452, y: 120 },
-  { x: 445, y: 120 },
-  { x: 400, y: 150 },
-  { x: 390, y: 162 },
-  9,
-);
+const launchCurve = arcPoints(390, 200, 62, 62, 0, -Math.PI / 2, 9);
 
 export const RAILS: Segment[] = [
   { a: { x: 32, y: 190 }, b: { x: 32, y: 700 }, thickness: 10, label: 'wall:left' },
@@ -217,8 +211,8 @@ export const RAILS: Segment[] = [
   ...segmentsFromPoints(
     [
       { x: 168, y: 566 },
-      { x: 196, y: 620 },
-      { x: 205, y: 620 },
+      { x: 178, y: 570 },
+      { x: 185, y: 570 },
     ],
     'inlane:left',
     8,
@@ -226,15 +220,33 @@ export const RAILS: Segment[] = [
   ...segmentsFromPoints(
     [
       { x: 292, y: 566 },
-      { x: 264, y: 620 },
-      { x: 255, y: 620 },
+      { x: 282, y: 570 },
+      { x: 275, y: 570 },
     ],
     'inlane:right',
     8,
   ),
+  ...segmentsFromPoints(
+    [
+      { x: 70, y: 592 },
+      { x: 95, y: 615 },
+      { x: 115, y: 625 },
+    ],
+    'inlane:left:feed',
+    8,
+  ),
+  ...segmentsFromPoints(
+    [
+      { x: 390, y: 592 },
+      { x: 365, y: 615 },
+      { x: 345, y: 625 },
+    ],
+    'inlane:right:feed',
+    8,
+  ),
   { a: { x: 94, y: 175 }, b: { x: 94, y: 295 }, thickness: 8, label: 'targets:back' },
   { a: { x: 90, y: 300 }, b: { x: 130, y: 320 }, thickness: 8, label: 'targets:ramp' },
-  { a: { x: 452, y: 120 }, b: { x: 452, y: 700 }, thickness: 10, label: 'plunger:outer' },
-  { a: { x: 410, y: 180 }, b: { x: 410, y: 700 }, thickness: 10, label: 'plunger:inner' },
+  { a: { x: 452, y: 200 }, b: { x: 452, y: 700 }, thickness: 10, label: 'plunger:outer' },
+  { a: { x: 410, y: 200 }, b: { x: 410, y: 700 }, thickness: 10, label: 'plunger:inner' },
   ...segmentsFromPoints(launchCurve, 'plunger:curve', 10),
 ];

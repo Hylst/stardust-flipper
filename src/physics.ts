@@ -34,6 +34,7 @@ export type World = {
   lanes: Matter.Body[];
   orbits: Matter.Body[];
   posts: Matter.Body[];
+  slings: Matter.Body[];
   drain: Matter.Body;
   spring: Matter.Body;
   gate: Matter.Body;
@@ -281,6 +282,7 @@ export function createWorld(): World {
     lanes,
     orbits,
     posts,
+    slings,
     drain,
     spring,
     gate,
