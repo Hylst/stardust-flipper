@@ -103,7 +103,7 @@ Le couloir du plongeur se termine par une courbe qui transforme la montée verti
 
 ### 7.4 Recherche de bille
 
-Chaque bille suit un temps d'immobilité. Si sa vitesse reste sous 0,5 px par sous-pas pendant 8 s, hors couloir du plongeur et hors flipper maintenu, le jeu applique une impulsion aléatoire douce et affiche « RECHERCHE DE BILLE ». Si la bille est encore immobile après 16 s, elle est retirée et replacée au centre haut du plateau. Le test de pluie vérifie que le filet ne se déclenche pas sur une bille qui circule. Un test dédié force une bille immobile pour vérifier les deux paliers.
+Chaque bille suit un temps d'immobilité. Une bille est considérée immobile quand son déplacement reste inférieur à 3 px sur une fenêtre de 2 s, hors couloir du plongeur et hors flipper maintenu. Après 8 s d'immobilité, le jeu applique une impulsion aléatoire douce et affiche « RECHERCHE DE BILLE ». Si la bille est encore immobile après 16 s, elle est retirée et replacée au centre haut du plateau. Le test de pluie vérifie que le filet ne se déclenche pas sur une bille qui circule. Un test dédié force une bille immobile pour vérifier les deux paliers.
 
 ### 7.5 Tilt
 
@@ -111,7 +111,8 @@ Chaque bille suit un temps d'immobilité. Si sa vitesse reste sous 0,5 px par so
 - Sur mobile, deux boutons « SECOUER GAUCHE » et « SECOUER DROITE » dans une seconde ligne de la barre tactile.
 - Chaque secousse applique une impulsion à toutes les billes, secoue le cabinet et ajoute 1,0 au compteur de tilt.
 - Le compteur redescend de 0,35 par seconde. Une secousse est ignorée pendant 300 ms.
-- À 2,0, avertissement sonore et message « ATTENTION TILT ». À 3,0, tilt : les flippers se désactivent, la bille est perdue après 1,2 s, le message « TILT » s'affiche. Le compteur repart à zéro à la bille suivante.
+- À 3,0, avertissement sonore et message « ATTENTION TILT ». À 4,0, tilt : les flippers se désactivent, la bille est perdue après 1,2 s, le message « TILT » s'affiche. Le compteur repart à zéro à la bille suivante.
+- Le pendule affiche trois crans d'avertissement, puis l'état TILT. Trois secousses rapides donnent le dernier avertissement, la quatrième déclenche le tilt.
 - Le tilt ne remet pas le score à zéro. Il coûte la bille en cours.
 
 ### 7.6 Règles et score
