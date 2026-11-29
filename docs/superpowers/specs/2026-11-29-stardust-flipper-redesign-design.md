@@ -103,7 +103,7 @@ Le couloir du plongeur se termine par une courbe qui transforme la montée verti
 
 ### 7.4 Recherche de bille
 
-Chaque bille suit un temps d'immobilité. Si sa vitesse reste sous 0,5 px par sous-pas pendant 8 s, hors couloir du plongeur et hors flipper maintenu, le jeu applique une impulsion aléatoire douce et affiche « RECHERCHE DE BILLE ». Si la bille est encore immobile après 16 s, elle est retirée et replacée au centre haut du plateau. Le filet de sécurité ne doit se déclencher qu'en cas de défaut, le test de pluie le vérifie.
+Chaque bille suit un temps d'immobilité. Si sa vitesse reste sous 0,5 px par sous-pas pendant 8 s, hors couloir du plongeur et hors flipper maintenu, le jeu applique une impulsion aléatoire douce et affiche « RECHERCHE DE BILLE ». Si la bille est encore immobile après 16 s, elle est retirée et replacée au centre haut du plateau. Le test de pluie vérifie que le filet ne se déclenche pas sur une bille qui circule. Un test dédié force une bille immobile pour vérifier les deux paliers.
 
 ### 7.5 Tilt
 
@@ -116,7 +116,7 @@ Chaque bille suit un temps d'immobilité. Si sa vitesse reste sous 0,5 px par so
 
 ### 7.6 Règles et score
 
-Les règles existantes sont conservées : bumpers à 500 points, voies à 950, cibles à 780, orbites à 1 280, slingshots à 160, banque de cibles complète à 5 200, trois voies à 7 400 et multiplicateur jusqu'à 6. Vingt-deux coups de bumper déclenchent le multiboule de 22 s à trois billes, avec un facteur 1,85. Une bille perdue fait descendre le multiplicateur de 1. Le tilt ne change pas ces valeurs.
+Les règles existantes sont conservées à l'identique. Un bumper vaut 500 points hors multiboule et 1 850 points pendant le multiboule, puis le facteur 1,85 s'applique. La voie vaut 950, la cible 780, l'orbite 1 280, le slingshot 160, la banque de cibles complète 5 200, les trois voies 7 400, et le multiplicateur monte jusqu'à 6. Vingt-deux coups de bumper déclenchent le multiboule de 22 s à trois billes. Une bille perdue fait descendre le multiplicateur de 1. Le tilt ne change pas ces valeurs et le barème reste celui du record existant `pin87_hs`.
 
 ### 7.7 Rendu
 
@@ -155,7 +155,8 @@ Le panneau de gauche conserve le score, le record, les billes, le multiplicateur
 Une API de test est exposée uniquement avec `?debug=1` :
 
 - `window.__stardust.getState()` : score, billes restantes, billes en jeu, compteur de tilt, tilt actif, positions et vitesses des billes, angles des flippers.
-- `spawnBall(x, y)`, `step(ms)`, `setFlipper('left' | 'right', bool)`, `nudge('left' | 'right' | 'up')`, `reset()`.
+- `spawnBall(x, y)`, `step(ms)`, `setFlipper('left' | 'right', bool)`, `nudge('left' | 'right' | 'up')`, `freezeBall(index, bool)`, `reset()`.
+- `freezeBall` sert uniquement au test de recherche de bille : il immobilise une bille sans changer sa position.
 - Avec `&manual=1`, la boucle de physique automatique est arrêtée et seul `step(ms)` avance le monde. Le rendu continue de dessiner.
 
 Sans ces paramètres, l'API n'est pas exposée et le jeu se comporte normalement.
@@ -166,13 +167,14 @@ Sans ces paramètres, l'API n'est pas exposée et le jeu se comporte normalement
 
 Dans un vrai Chrome, avec `?debug=1&manual=1` :
 
-1. **Pluie de 200 billes.** 200 lancers depuis des positions aléatoires du haut du plateau, une bille à la fois, 6 s simulées par bille. Chaque bille doit atteindre le drain. Le test échoue si une bille reste immobile plus de 2 s ou si une bille n'a pas drainé. Le rapport donne les positions des échecs.
-2. **Pivot des flippers.** Le point de pivot reste fixe à 1 px près pendant une rotation complète, et la pointe parcourt au moins 95 px.
-3. **Frappe de bille.** Une bille posée sur chaque flipper est propulsée vers le haut et vers le centre avec une vitesse minimale mesurable, sans traverser le flipper.
-4. **Lancement.** Un lancement à puissance moyenne atteint les voies hautes, un lancement faible sort du couloir, et aucune bille ne retombe dans le couloir.
-5. **Tilt.** Trois secousses donnent un avertissement, la quatrième déclenche le tilt, les flippers se désactivent et la bille est perdue. La bille suivante remet le compteur à zéro.
-6. **Mobile.** En 390 x 844, les boutons de flipper, de lancement et de secousse sont visibles et actionnables, sans débordement horizontal.
-7. **Erreurs.** Zéro erreur console, zéro exception, zéro réponse 404, zéro requête externe.
+1. **Pluie de 200 billes.** 200 lancers depuis des positions aléatoires du haut du plateau, une bille à la fois. Chaque bille dispose d'une fenêtre de 20 s simulées. Le test échoue si une bille reste immobile plus de 2 s, moins de 3 px de déplacement, ou si elle n'a pas drainé au bout de 20 s en étant immobile. Une bille qui circule encore à 20 s est comptée en avertissement, pas en échec : le but est de détecter les poches, pas d'interdire un long rallye. Le rapport donne les positions des échecs et la durée totale.
+2. **Recherche de bille.** Une bille est immobilisée avec `freezeBall`, le monde avance de 8 s : une impulsion et le message RECHERCHE DE BILLE apparaissent. La bille est immobilisée de nouveau, le monde avance jusqu'à 16 s : la bille est retirée et replacée au centre haut. Le test vérifie aussi qu'une bille qui circule ne déclenche pas la recherche.
+3. **Pivot des flippers.** Le point de pivot reste fixe à 1 px près pendant une rotation complète, et la pointe parcourt au moins 95 px.
+4. **Frappe de bille.** Une bille posée sur chaque flipper est propulsée vers le haut et vers le centre avec une vitesse minimale mesurable, sans traverser le flipper.
+5. **Lancement.** Un lancement à puissance moyenne atteint les voies hautes, un lancement faible sort du couloir, et aucune bille ne retombe dans le couloir.
+6. **Tilt.** Trois secousses donnent un avertissement, la quatrième déclenche le tilt, les flippers se désactivent et la bille est perdue. La bille suivante remet le compteur à zéro.
+7. **Mobile.** En 390 x 844, les boutons de flipper, de lancement et de secousse sont visibles et actionnables, sans débordement horizontal.
+8. **Erreurs.** Zéro erreur console, zéro exception, zéro réponse 404, zéro requête externe.
 
 ### 8.2 Garde-fous existants
 
@@ -185,13 +187,15 @@ Dans un vrai Chrome, avec `?debug=1&manual=1` :
 
 ### 8.3 Vérification manuelle
 
-Une partie de trois billes, une prise de bille sur chaque flipper, un passage par l'orbitre gauche et droite, une banque de cibles complète, un multiboule, un tilt volontaire et une relance. La partie ne prouve pas l'absence de défaut, elle confirme la sensation.
+Une partie de trois billes, une prise de bille sur chaque flipper, un passage par l'orbite gauche et droite, une banque de cibles complète, un multiboule, un tilt volontaire et une relance. La partie ne prouve pas l'absence de défaut, elle confirme la sensation.
+
+Cette partie se joue sur la version locale, avant tout déploiement. Le build est servi sur un port local, Geoffroy joue et valide la sensation. Le déploiement en production n'a lieu qu'après cet accord. C'est une recommandation de l'assistant, pas une contrainte du jeu : si Geoffroy préfère jouer directement en ligne, le déploiement peut précéder la partie.
 
 ## 9. Déploiement et documentation
 
 - Version 1.1.0 dans `package.json`, entrée dans `changelog.md`.
 - Build `npm run build`, copie de `dist/` vers `games.hylst.fr/stardust-flipper/`.
-- Nouvelle capture `docs/screenshots/stardust-flipper.png` en 1600 x 1000, vignette `assets/img/thumbs/stardust-flipper.webp` en 800 x 500, image Open Graph `stardust-flipper/og-image.png` en 1200 x 630.
+- Nouvelle capture `docs/screenshots/stardust-flipper.png` en 1600 x 1000, vignette `assets/img/thumbs/stardust-flipper.webp` en 800 x 500, image Open Graph `stardust-flipper/og-image.png` en 1200 x 630. Aucun modèle source n'existe dans les dépôts : la carte Open Graph est recomposée avec Pillow, les polices locales et la même identité que la carte actuelle, puis soumise à validation visuelle.
 - Fiche `docs/jeux/stardust-flipper.md` mise à jour : tilt actif, nouveaux inlanes et outlanes, recherche de bille.
 - Badge `Nouveau` de la carte Stardust daté du 2026-11-29 dans `deploy/check-assets.mjs`.
 - `deploy/README.md`, `continue.md` et `changelog.md` du dépôt games mis à jour.
@@ -215,7 +219,8 @@ Une partie de trois billes, une prise de bille sur chaque flipper, un passage pa
 
 ## 12. Critères d'acceptation
 
-- 200 billes lâchées, aucune ne reste coincée.
+- 200 billes lâchées, aucune ne reste coincée au sens du test, moins de 3 px de déplacement sur 2 s.
+- La recherche de bille secoue une bille immobile à 8 s et la remplace à 16 s.
 - Le pivot des flippers reste fixe à 1 px près et la pointe parcourt au moins 95 px.
 - Un lancement à puissance moyenne atteint les voies hautes, un lancement faible sort du couloir.
 - Le tilt se déclenche après trois avertissements et coûte la bille.
