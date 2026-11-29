@@ -101,6 +101,7 @@ type Runtime = {
   advance: (dtMs: number) => void;
   getState: () => DebugState;
   freezeBall: (index: number, frozen: boolean) => void;
+  drain: () => void;
   startMultiball: () => void;
   getShake: () => number;
   getPlungerCharge: () => number;
@@ -733,6 +734,10 @@ export function createRuntime(setters: Setters): Runtime {
     },
   });
 
+  const drain = () => {
+    for (const ball of balls) Matter.Body.setPosition(ball, { x: 230, y: TABLE.height + 20 });
+  };
+
   const freezeBall = (index: number, frozen: boolean) => {
     const ball = balls[index];
     if (!ball) return;
@@ -765,6 +770,7 @@ export function createRuntime(setters: Setters): Runtime {
     advance,
     getState,
     freezeBall,
+    drain,
     startMultiball,
     getShake: () => shake,
     getPlungerCharge: () => plunger.charge,
@@ -835,6 +841,7 @@ export function usePinball(): PinballApi {
         setFlipper: runtime.setFlipper,
         nudge: runtime.nudge,
         freezeBall: runtime.freezeBall,
+        drain: runtime.drain,
         launch: runtime.launch,
         startMultiball: runtime.startMultiball,
         reset: runtime.reset,

@@ -25,6 +25,7 @@ export type StardustDebug = {
   setFlipper: (side: 'left' | 'right', up: boolean) => void;
   nudge: (direction: 'left' | 'right' | 'up') => void;
   freezeBall: (index: number, frozen: boolean) => void;
+  drain: () => void;
   launch: (power: number) => void;
   startMultiball: () => void;
   reset: () => void;
