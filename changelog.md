@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.1.0 - 2026-11-29
+
+- Plateau redessiné : arche continue, orbites gauche et droite, trois voies hautes, trois bumpers, banque de cibles, inlanes et outlanes, slingshots séparés. Aucun creux plus étroit qu'une bille.
+- Flippers de 100 px utiles, pivot à une extrémité et contrainte Matter.js corrigée. Le drain central mesure 36 px.
+- Tilt actif : X à gauche, C à droite, V en haut. Avertissement à trois secousses, tilt à la quatrième, secousse supprimée avec `prefers-reduced-motion`.
+- Recherche de bille : une bille immobile est secouée à 8 s, puis remplacée au centre haut à 16 s.
+- Physique en quatre sous-pas à 240 Hz, vitesse bornée à 19 px par sous-pas dans le plateau et 24 px dans le couloir du plongeur.
+- API de test `?debug=1&manual=1` et garde-fou `deploy/check-flipper.mjs` : 200 billes, pivot, frappe, lancement, tilt, multiboule, mouvement réduit et mobile.
+- Chargement des polices optimisé : préchargement et feuille de style intégrée. Lighthouse performance 0,90, accessibilité 0,95, bonnes pratiques 1,00, SEO 1,00, CLS 0,001.
+- Vérification : 18 tests Vitest, 10 contrôles navigateur, 200 billes sans bille coincée.
+
 ## 1.0.4 - 2026-11-27
 
 - Interface : le pied de page affiche « TILT DÉSACTIVÉ » au lieu de « TILT 0/3 », qui suggérait une mécanique absente. L'aide ne promet plus de petits coups secs.
